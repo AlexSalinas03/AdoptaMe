@@ -54,6 +54,7 @@ app.use('/api/usuarios', require('./routes/usuarioRoutes'));
 app.use('/api/mascotas', require('./routes/mascotaRoutes'));
 app.use('/api/solicitudes', require('./routes/solicitudRoutes'));
 app.use('/api/adopciones', require('./routes/adopcionRoutes'));
+app.use('/api/estadisticas', require('./routes/estadisticasRoutes'));
 
 // ---------- Errores (siempre al final) ----------
 app.use(rutaNoEncontrada);
