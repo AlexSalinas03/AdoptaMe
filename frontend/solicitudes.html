@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Solicitudes · AdoptaMe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header id="nav"></header>
+    <main class="contenedor">
+        <div class="encabezado-pagina">
+            <h1 id="titulo">Solicitudes de adopción</h1>
+            <p id="subtitulo"></p>
+        </div>
+
+        <form class="filtros" id="filtros" novalidate>
+            <div class="campo"><label for="f-estado">Estado</label>
+                <select id="f-estado" name="estado">
+                    <option value="">Todas</option><option value="pendiente">Pendientes</option>
+                    <option value="aprobada">Aprobadas</option><option value="rechazada">Rechazadas</option>
+                </select></div>
+        </form>
+
+        <div class="lista" id="lista"></div>
+    </main>
+
+    <!-- Admin: aprobar o rechazar -->
+    <div class="modal" id="modal-resolver" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-resolver">
+        <div class="modal-caja modal-media">
+            <button type="button" class="modal-x" data-cerrar aria-label="Cerrar">×</button>
+            <h2 id="titulo-resolver"></h2>
+            <p id="texto-resolver" class="suave"></p>
+            <form id="form-resolver" novalidate>
+                <div class="campo"><label for="r-respuesta">Mensaje para el adoptante (opcional)</label>
+                    <textarea id="r-respuesta" name="respuestaAdmin" maxlength="300"></textarea>
+                    <small class="ayuda" id="r-contador"></small><small class="error-msg"></small></div>
+                <div class="acciones">
+                    <button type="button" class="btn btn-claro" data-cerrar>Cancelar</button>
+                    <button type="submit" class="btn btn-primario" id="r-confirmar">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Adoptante: editar su solicitud pendiente -->
+    <div class="modal" id="modal-editar" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-editar">
+        <div class="modal-caja modal-media">
+            <button type="button" class="modal-x" data-cerrar aria-label="Cerrar">×</button>
+            <h2 id="titulo-editar">Editar solicitud</h2>
+            <form id="form-editar" novalidate>
+                <input type="hidden" name="id">
+                <div class="campo"><label for="e-motivo">Motivo</label>
+                    <textarea id="e-motivo" name="motivo" maxlength="500"></textarea>
+                    <small class="ayuda" id="e-contador"></small><small class="error-msg"></small></div>
+                <div class="fila-campos">
+                    <div class="campo"><label for="e-vivienda">Tipo de vivienda</label>
+                        <select id="e-vivienda" name="tipoVivienda"><option value="casa">Casa</option><option value="departamento">Departamento</option><option value="otro">Otro</option></select></div>
+                    <div class="campo"><label>&nbsp;</label><label class="casilla"><input type="checkbox" name="tieneOtrasMascotas"> Tengo otras mascotas</label></div>
+                </div>
+                <div class="acciones">
+                    <button type="button" class="btn btn-claro" data-cerrar>Cancelar</button>
+                    <button type="submit" class="btn btn-primario">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer id="pie"></footer>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/solicitudes.js"></script>
+</body>
+</html>
