@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inicio · AdoptaMe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header id="nav"></header>
+    <section class="hero">
+        <div class="contenedor">
+            <h1>Dale un hogar a quien más lo necesita</h1>
+            <p>En AdoptaMe conectamos a perros y gatos rescatados con familias que los están esperando. Adoptar cambia dos vidas: la suya y la tuya.</p>
+            <a class="btn btn-primario" href="catalogo.html">Ver mascotas disponibles</a>
+        </div>
+    </section>
+
+    <main class="contenedor">
+        <section class="seccion" aria-label="Cifras">
+            <div class="stats" id="stats">
+                <div class="stat"><b id="n-disponibles">–</b><span>Mascotas disponibles</span></div>
+                <div class="stat"><b id="n-proceso">–</b><span>Con adopción en proceso</span></div>
+                <div class="stat"><b id="n-adoptadas">–</b><span>Ya encontraron hogar</span></div>
+            </div>
+        </section>
+
+        <section class="seccion">
+            <div class="encabezado-fila">
+                <div><h2>Conoce a algunos de ellos</h2><p class="suave" style="margin:0">Las últimas mascotas que llegaron al refugio.</p></div>
+                <a class="btn btn-claro btn-sm" href="catalogo.html">Ver todas →</a>
+            </div>
+            <div class="rejilla" id="recientes"></div>
+        </section>
+
+        <section class="seccion">
+            <h2>¿Cómo adoptar?</h2>
+            <div class="pasos">
+                <div class="paso"><span class="num">1</span><h3>Elige a tu compañero</h3><p>Explora el catálogo y filtra por especie, tamaño o sexo.</p></div>
+                <div class="paso"><span class="num">2</span><h3>Envía tu solicitud</h3><p>Crea tu cuenta y cuéntanos por qué quieres adoptar.</p></div>
+                <div class="paso"><span class="num">3</span><h3>Recibe la respuesta</h3><p>Nuestro equipo revisa tu solicitud y te avisa el resultado.</p></div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="pie"></footer>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/index.js"></script>
+</body>
+</html>
