@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestión de mascotas · AdoptaMe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header id="nav"></header>
+    <main class="contenedor">
+        <div class="encabezado-pagina encabezado-fila">
+            <div><h1>Gestión de mascotas</h1><p>Registra, edita y elimina las mascotas del refugio.</p></div>
+            <button type="button" class="btn btn-primario" id="btn-nueva">+ Nueva mascota</button>
+        </div>
+
+        <form class="filtros" id="filtros" novalidate>
+            <div class="campo"><label for="f-q">Buscar</label><input id="f-q" name="q" type="search" placeholder="Nombre, raza..."></div>
+            <div class="campo"><label for="f-especie">Especie</label>
+                <select id="f-especie" name="especie"><option value="">Todas</option><option value="perro">Perros</option><option value="gato">Gatos</option><option value="otro">Otros</option></select></div>
+            <div class="campo"><label for="f-estado">Estado</label>
+                <select id="f-estado" name="estado"><option value="">Todos</option><option value="disponible">Disponible</option><option value="en_proceso">En proceso</option><option value="adoptada">Adoptada</option></select></div>
+        </form>
+
+        <div class="tabla-caja" id="contenedor"></div>
+        <div class="paginacion" id="paginacion"></div>
+    </main>
+
+    <div class="modal" id="modal-mascota" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-form">
+        <div class="modal-caja">
+            <button type="button" class="modal-x" data-cerrar aria-label="Cerrar">×</button>
+            <h2 id="titulo-form">Nueva mascota</h2>
+            <form id="form-mascota" novalidate>
+                <input type="hidden" name="id">
+                <div class="fila-campos">
+                    <div class="campo"><label for="m-nombre">Nombre *</label><input id="m-nombre" name="nombre" type="text" maxlength="40"><small class="error-msg"></small></div>
+                    <div class="campo"><label for="m-especie">Especie *</label>
+                        <select id="m-especie" name="especie"><option value="">Elige...</option><option value="perro">Perro</option><option value="gato">Gato</option><option value="otro">Otro</option></select><small class="error-msg"></small></div>
+                    <div class="campo"><label for="m-raza">Raza</label><input id="m-raza" name="raza" type="text" placeholder="Mestizo"><small class="error-msg"></small></div>
+                </div>
+                <div class="fila-campos">
+                    <div class="campo"><label for="m-sexo">Sexo *</label>
+                        <select id="m-sexo" name="sexo"><option value="">Elige...</option><option value="Macho">Macho</option><option value="Hembra">Hembra</option></select><small class="error-msg"></small></div>
+                    <div class="campo"><label for="m-tamano">Tamaño</label>
+                        <select id="m-tamano" name="tamano"><option value="pequeño">Pequeño</option><option value="mediano" selected>Mediano</option><option value="grande">Grande</option></select><small class="error-msg"></small></div>
+                    <div class="campo"><label for="m-estado">Estado</label>
+                        <select id="m-estado" name="estado"><option value="disponible">Disponible</option><option value="en_proceso">En proceso</option><option value="adoptada">Adoptada</option></select><small class="error-msg"></small></div>
+                </div>
+                <div class="fila-campos">
+                    <div class="campo"><label for="m-edad">Edad *</label><input id="m-edad" name="edad.valor" type="number" min="0" max="30" step="1" inputmode="numeric"><small class="error-msg"></small></div>
+                    <div class="campo"><label for="m-unidad">Unidad</label>
+                        <select id="m-unidad" name="edad.unidad"><option value="años">Años</option><option value="meses">Meses</option></select><small class="error-msg"></small></div>
+                </div>
+                <div class="grupo-casillas">
+                    <label class="casilla"><input type="checkbox" name="salud.vacunado"> Vacunado</label>
+                    <label class="casilla"><input type="checkbox" name="salud.esterilizado"> Esterilizado</label>
+                    <label class="casilla"><input type="checkbox" name="salud.desparasitado"> Desparasitado</label>
+                </div>
+                <div class="campo"><label for="m-foto">Foto (URL o ruta)</label>
+                    <input id="m-foto" name="foto" type="text" placeholder="https://... o img/mascotas/nube.jpg">
+                    <small class="ayuda">Pega el enlace de una imagen en internet o usa una ruta de la carpeta img/mascotas.</small>
+                    <img class="vista-foto" id="vista-foto" alt="Vista previa de la foto" hidden><small class="error-msg"></small></div>
+                <div class="campo"><label for="m-descripcion">Descripción</label>
+                    <textarea id="m-descripcion" name="descripcion" maxlength="500"></textarea>
+                    <small class="ayuda" id="m-contador"></small><small class="error-msg"></small></div>
+                <div class="acciones">
+                    <button type="button" class="btn btn-claro" data-cerrar>Cancelar</button>
+                    <button type="submit" class="btn btn-primario">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer id="pie"></footer>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/admin-mascotas.js"></script>
+</body>
+</html>
