@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ingresar · AdoptaMe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header id="nav"></header>
+    <main class="contenedor">
+        <div class="caja-auth tarjeta-form">
+            <div class="pestanas" role="tablist">
+                <button type="button" class="pestana" role="tab" id="tab-login" data-tab="login" aria-selected="true">Iniciar sesión</button>
+                <button type="button" class="pestana" role="tab" id="tab-registro" data-tab="registro" aria-selected="false">Crear cuenta</button>
+            </div>
+
+            <form id="form-login" novalidate>
+                <div class="campo">
+                    <label for="login-correo">Correo electrónico</label>
+                    <input id="login-correo" name="correo" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+                    <small class="error-msg"></small>
+                </div>
+                <div class="campo">
+                    <label for="login-password">Contraseña</label>
+                    <input id="login-password" name="password" type="password" autocomplete="current-password">
+                    <small class="error-msg"></small>
+                </div>
+                <button type="submit" class="btn btn-primario btn-bloque">Entrar</button>
+            </form>
+
+            <form id="form-registro" novalidate hidden>
+                <div class="campo">
+                    <label for="reg-nombre">Nombre completo</label>
+                    <input id="reg-nombre" name="nombre" type="text" autocomplete="name" maxlength="60">
+                    <small class="error-msg"></small>
+                </div>
+                <div class="campo">
+                    <label for="reg-correo">Correo electrónico</label>
+                    <input id="reg-correo" name="correo" type="email" autocomplete="email">
+                    <small class="error-msg"></small>
+                </div>
+                <div class="campo">
+                    <label for="reg-telefono">Teléfono (opcional)</label>
+                    <input id="reg-telefono" name="telefono" type="tel" inputmode="numeric" maxlength="10" placeholder="10 dígitos">
+                    <small class="error-msg"></small>
+                </div>
+                <div class="fila-campos">
+                    <div class="campo">
+                        <label for="reg-password">Contraseña</label>
+                        <input id="reg-password" name="password" type="password" autocomplete="new-password">
+                        <small class="error-msg"></small>
+                    </div>
+                    <div class="campo">
+                        <label for="reg-confirmar">Repite la contraseña</label>
+                        <input id="reg-confirmar" name="confirmar" type="password" autocomplete="new-password">
+                        <small class="error-msg"></small>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primario btn-bloque">Crear mi cuenta</button>
+            </form>
+        </div>
+    </main>
+
+    <footer id="pie"></footer>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>
