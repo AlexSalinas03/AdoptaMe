@@ -50,6 +50,10 @@ app.use(async (req, res, next) => {
 
 // ---------- Rutas de la API ----------
 app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/usuarios', require('./routes/usuarioRoutes'));
+app.use('/api/mascotas', require('./routes/mascotaRoutes'));
+app.use('/api/solicitudes', require('./routes/solicitudRoutes'));
+app.use('/api/adopciones', require('./routes/adopcionRoutes'));
 
 // ---------- Errores (siempre al final) ----------
 app.use(rutaNoEncontrada);
