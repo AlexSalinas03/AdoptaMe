@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usuarios · AdoptaMe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header id="nav"></header>
+    <main class="contenedor">
+        <div class="encabezado-pagina">
+            <h1>Usuarios</h1>
+            <p>Administra las cuentas registradas en AdoptaMe.</p>
+        </div>
+
+        <form class="filtros" id="filtros" novalidate>
+            <div class="campo"><label for="f-q">Buscar</label><input id="f-q" name="q" type="search" placeholder="Nombre o correo"></div>
+            <div class="campo"><label for="f-rol">Rol</label>
+                <select id="f-rol" name="rol"><option value="">Todos</option><option value="adoptante">Adoptante</option><option value="admin">Administrador</option></select></div>
+            <div class="campo"><label for="f-activo">Cuenta</label>
+                <select id="f-activo" name="activo"><option value="">Todas</option><option value="true">Activas</option><option value="false">Desactivadas</option></select></div>
+        </form>
+
+        <div class="tabla-caja" id="contenedor"></div>
+    </main>
+
+    <div class="modal" id="modal-usuario" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-usuario">
+        <div class="modal-caja modal-media">
+            <button type="button" class="modal-x" data-cerrar aria-label="Cerrar">×</button>
+            <h2 id="titulo-usuario">Editar usuario</h2>
+            <form id="form-usuario" novalidate>
+                <input type="hidden" name="id">
+                <div class="campo"><label for="u-nombre">Nombre</label><input id="u-nombre" name="nombre" type="text" maxlength="60"><small class="error-msg"></small></div>
+                <div class="campo"><label for="u-correo">Correo</label><input id="u-correo" name="correo" type="email"><small class="error-msg"></small></div>
+                <div class="campo"><label for="u-telefono">Teléfono</label><input id="u-telefono" name="telefono" type="tel" maxlength="10" placeholder="10 dígitos"><small class="error-msg"></small></div>
+                <div class="fila-campos">
+                    <div class="campo"><label for="u-rol">Rol</label><select id="u-rol" name="rol"><option value="adoptante">Adoptante</option><option value="admin">Administrador</option></select><small class="error-msg"></small></div>
+                    <div class="campo"><label for="u-activo">Cuenta</label><select id="u-activo" name="activo"><option value="true">Activa</option><option value="false">Desactivada</option></select><small class="error-msg"></small></div>
+                </div>
+                <small class="ayuda" id="ayuda-propia" hidden>Es tu propia cuenta: no puedes cambiar tu rol ni desactivarla.</small>
+                <div class="acciones">
+                    <button type="button" class="btn btn-claro" data-cerrar>Cancelar</button>
+                    <button type="submit" class="btn btn-primario">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer id="pie"></footer>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/usuarios.js"></script>
+</body>
+</html>
