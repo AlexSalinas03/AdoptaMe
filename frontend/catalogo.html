@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catálogo · AdoptaMe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header id="nav"></header>
+    <main class="contenedor">
+        <div class="encabezado-pagina">
+            <h1>Catálogo de mascotas</h1>
+            <p>Encuentra a tu compañero ideal con los filtros.</p>
+        </div>
+
+        <form class="filtros" id="filtros" novalidate>
+            <div class="campo"><label for="f-q">Buscar</label><input id="f-q" name="q" type="search" placeholder="Nombre, raza..."></div>
+            <div class="campo"><label for="f-especie">Especie</label>
+                <select id="f-especie" name="especie"><option value="">Todas</option><option value="perro">Perros</option><option value="gato">Gatos</option><option value="otro">Otros</option></select></div>
+            <div class="campo"><label for="f-sexo">Sexo</label>
+                <select id="f-sexo" name="sexo"><option value="">Todos</option><option value="Macho">Macho</option><option value="Hembra">Hembra</option></select></div>
+            <div class="campo"><label for="f-tamano">Tamaño</label>
+                <select id="f-tamano" name="tamano"><option value="">Todos</option><option value="pequeño">Pequeño</option><option value="mediano">Mediano</option><option value="grande">Grande</option></select></div>
+            <div class="campo"><label for="f-estado">Estado</label>
+                <select id="f-estado" name="estado"><option value="">Todos</option><option value="disponible" selected>Disponibles</option><option value="en_proceso">En proceso</option><option value="adoptada">Adoptadas</option></select></div>
+            <div class="campo"><label for="f-orden">Ordenar por</label>
+                <select id="f-orden" name="orden"><option value="reciente">Más recientes</option><option value="antiguo">Más antiguos</option><option value="az">Nombre A-Z</option><option value="za">Nombre Z-A</option></select></div>
+            <div class="campo"><button type="button" class="btn btn-claro btn-bloque" id="limpiar">Limpiar filtros</button></div>
+        </form>
+
+        <div class="barra-resumen"><span id="resumen" aria-live="polite"></span></div>
+        <div class="rejilla" id="grid"></div>
+        <div class="paginacion" id="paginacion"></div>
+    </main>
+
+    <div class="modal" id="modal-detalle" hidden role="dialog" aria-modal="true" aria-label="Detalle de la mascota">
+        <div class="modal-caja">
+            <button type="button" class="modal-x" data-cerrar aria-label="Cerrar">×</button>
+            <div id="detalle-contenido"></div>
+        </div>
+    </div>
+
+    <footer id="pie"></footer>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/catalogo.js"></script>
+</body>
+</html>
