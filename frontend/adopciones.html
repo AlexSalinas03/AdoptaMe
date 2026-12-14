@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Adopciones · AdoptaMe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header id="nav"></header>
+    <main class="contenedor">
+        <div class="encabezado-pagina encabezado-fila">
+            <div><h1 id="titulo">Adopciones</h1><p id="subtitulo"></p></div>
+            <button type="button" class="btn btn-primario" id="btn-registrar" hidden>+ Registrar adopción</button>
+        </div>
+
+        <section class="seccion" id="panel-stats" hidden style="padding-top:12px">
+            <div class="stats" id="stats"></div>
+        </section>
+
+        <form class="filtros" id="filtros" novalidate hidden>
+            <div class="campo"><label for="f-desde">Desde</label><input id="f-desde" name="desde" type="date"></div>
+            <div class="campo"><label for="f-hasta">Hasta</label><input id="f-hasta" name="hasta" type="date"></div>
+            <div class="campo"><button type="button" class="btn btn-claro btn-bloque" id="limpiar">Limpiar fechas</button></div>
+        </form>
+
+        <div id="contenedor"></div>
+    </main>
+
+    <!-- Admin: editar observaciones -->
+    <div class="modal" id="modal-editar" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-editar">
+        <div class="modal-caja modal-media">
+            <button type="button" class="modal-x" data-cerrar aria-label="Cerrar">×</button>
+            <h2 id="titulo-editar">Editar adopción</h2>
+            <form id="form-editar" novalidate>
+                <input type="hidden" name="id">
+                <div class="campo"><label for="e-fecha">Fecha de adopción</label><input id="e-fecha" name="fechaAdopcion" type="date"><small class="error-msg"></small></div>
+                <div class="campo"><label for="e-obs">Observaciones</label>
+                    <textarea id="e-obs" name="observaciones" maxlength="300" placeholder="Ej. Entregada con cartilla de vacunación"></textarea>
+                    <small class="ayuda" id="e-contador"></small><small class="error-msg"></small></div>
+                <div class="acciones">
+                    <button type="button" class="btn btn-claro" data-cerrar>Cancelar</button>
+                    <button type="submit" class="btn btn-primario">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin: registrar una adopción a partir de una solicitud pendiente -->
+    <div class="modal" id="modal-registrar" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-registrar">
+        <div class="modal-caja modal-media">
+            <button type="button" class="modal-x" data-cerrar aria-label="Cerrar">×</button>
+            <h2 id="titulo-registrar">Registrar adopción</h2>
+            <form id="form-registrar" novalidate>
+                <div class="campo"><label for="g-solicitud">Solicitud pendiente</label>
+                    <select id="g-solicitud" name="solicitud"></select>
+                    <small class="ayuda">Al registrarla, la solicitud se aprueba y la mascota queda como adoptada.</small><small class="error-msg"></small></div>
+                <div class="campo"><label for="g-obs">Observaciones (opcional)</label>
+                    <textarea id="g-obs" name="observaciones" maxlength="300"></textarea><small class="error-msg"></small></div>
+                <div class="acciones">
+                    <button type="button" class="btn btn-claro" data-cerrar>Cancelar</button>
+                    <button type="submit" class="btn btn-ok" id="g-confirmar">Registrar adopción</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer id="pie"></footer>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/adopciones.js"></script>
+</body>
+</html>
