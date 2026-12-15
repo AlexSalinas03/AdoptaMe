@@ -8,6 +8,7 @@ const Mascota = require('../models/Mascota');
 const ErrorHTTP = require('../utils/ErrorHTTP');
 const { recalcularEstadoMascota } = require('../utils/estadoMascota');
 const { aprobarSolicitud } = require('../utils/servicioAdopcion');
+const { borrarMensajesDe } = require('../utils/borrarMensajes');
 
 // Campos que se muestran de las referencias al hacer populate
 const POPULATE = [
@@ -157,6 +158,7 @@ async function eliminar(req, res, next) {
         }
 
         await solicitud.deleteOne();
+        await borrarMensajesDe([solicitud._id]);   // se borra también su conversación
         await recalcularEstadoMascota(solicitud.mascota);
         res.status(200).json({ mensaje: 'Solicitud eliminada con éxito' });
     } catch (error) {

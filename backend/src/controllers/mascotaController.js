@@ -5,16 +5,19 @@
 const Mascota = require('../models/Mascota');
 const Solicitud = require('../models/Solicitud');
 const ErrorHTTP = require('../utils/ErrorHTTP');
+const { borrarMensajesDe } = require('../utils/borrarMensajes');
 
 // Escapa caracteres especiales para usar texto del usuario dentro de una RegExp
 const escaparRegex = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Ordenamientos permitidos (el cliente manda ?orden=az, etc.)
+// Se agrega _id como segundo criterio de desempate: sin él, dos mascotas con la misma
+// fecha o el mismo nombre podrían cambiar de lugar entre páginas y repetirse u omitirse al paginar.
 const ORDENES = {
-    reciente: { fechaIngreso: -1 },
-    antiguo: { fechaIngreso: 1 },
-    az: { nombre: 1 },
-    za: { nombre: -1 }
+    reciente: { fechaIngreso: -1, _id: -1 },
+    antiguo: { fechaIngreso: 1, _id: 1 },
+    az: { nombre: 1, _id: 1 },
+    za: { nombre: -1, _id: -1 }
 };
 
 // Campos que el cliente puede pedir con ?campos=nombre,foto (proyección)
@@ -117,7 +120,9 @@ async function eliminar(req, res, next) {
             throw new ErrorHTTP(409, 'No se puede eliminar una mascota que ya fue adoptada');
         }
 
-        await Solicitud.deleteMany({ mascota: mascota._id }); // sus solicitudes ya no tienen sentido
+        // Sus solicitudes (y las conversaciones de esas solicitudes) ya no tienen sentido
+        await borrarMensajesDe(await Solicitud.distinct('_id', { mascota: mascota._id }));
+        await Solicitud.deleteMany({ mascota: mascota._id });
         await mascota.deleteOne();
         res.status(200).json({ mensaje: 'Mascota eliminada con éxito', mascota: { id: mascota._id, nombre: mascota.nombre } });
     } catch (error) {
