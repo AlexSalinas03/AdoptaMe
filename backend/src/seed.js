@@ -11,6 +11,7 @@ const Usuario = require('./models/Usuario');
 const Mascota = require('./models/Mascota');
 const Solicitud = require('./models/Solicitud');
 const Adopcion = require('./models/Adopcion');
+const Mensaje = require('./models/Mensaje');
 const { aprobarSolicitud } = require('./utils/servicioAdopcion');
 const { recalcularEstadoMascota } = require('./utils/estadoMascota');
 
@@ -35,7 +36,7 @@ const MASCOTAS = [
 async function sembrar() {
     await conectarDB();
     console.log(`Base de datos: ${mongoose.connection.name}  -> limpiando colecciones...`);
-    await Promise.all([Usuario.deleteMany(), Mascota.deleteMany(), Solicitud.deleteMany(), Adopcion.deleteMany()]);
+    await Promise.all([Usuario.deleteMany(), Mascota.deleteMany(), Solicitud.deleteMany(), Adopcion.deleteMany(), Mensaje.deleteMany()]);
 
     // Usuarios
     const hash = (p) => bcrypt.hash(p, 10);
@@ -57,6 +58,13 @@ async function sembrar() {
 
     // Una adopción ya concretada (para que las pantallas y estadísticas tengan datos)
     await aprobarSolicitud(s4, { respuestaAdmin: '¡Felicidades! Pasa por ella esta semana.', observaciones: 'Entregada con cartilla de vacunación.' });
+
+    // Conversaciones de ejemplo: el admin le hace una pregunta a Ana (sin leer) y la adopción de Caty ya tiene su hilo
+    await Mensaje.create([
+        { solicitud: s1._id, autor: admin._id, autorRol: 'admin', texto: 'Hola Ana, gracias por tu solicitud. ¿Tienes experiencia con perros de tamaño grande?' },
+        { solicitud: s4._id, autor: admin._id, autorRol: 'admin', leido: true, texto: '¡Felicidades! Puedes pasar por Caty esta semana, de lunes a viernes de 10:00 a 17:00.' },
+        { solicitud: s4._id, autor: ana._id, autorRol: 'adoptante', leido: true, texto: '¡Muchas gracias! Paso el jueves por la tarde.' }
+    ]);
 
     for (const x of mascotas) await recalcularEstadoMascota(x._id);
 
