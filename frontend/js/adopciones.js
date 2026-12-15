@@ -44,7 +44,7 @@
             ${adopciones.map(a => {
                 const m = a.mascota || {}, u = a.usuario || {};
                 return `<tr><td><div class="acciones-fila">${UI.imgTag(m.foto, 'Foto de ' + (m.nombre || ''), 'mini')}<strong>${UI.esc(m.nombre)}</strong></div></td>
-                    <td>${UI.esc(u.nombre)}<br><span class="meta">${UI.esc(u.correo)}</span></td>
+                    <td>${UI.esc(u.nombre)}<br><span class="meta">${UI.esc(u.correo)}</span><div class="contacto" style="margin-top:6px">${UI.contacto(u, m.nombre)}</div></td>
                     <td>${UI.fecha(a.fechaAdopcion)}</td><td>${UI.esc(a.observaciones || '—')}</td>
                     <td><div class="acciones-fila">
                         <button type="button" class="btn btn-claro btn-sm" data-editar="${a._id}">Editar</button>
