@@ -15,6 +15,7 @@
     const modalEditar = document.getElementById('modal-editar');
     const formEditar = document.getElementById('form-editar');
     let solicitudes = [];
+    let noLeidos = {};   // { idSolicitud: cantidad de mensajes sin leer }
     let resolviendo = null;   // { id, estado } de la solicitud que se está resolviendo
 
     document.getElementById('titulo').textContent = admin ? 'Solicitudes de adopción' : 'Mis solicitudes';
@@ -29,6 +30,8 @@
     function tarjeta(s) {
         const m = s.mascota || {}, u = s.usuario || {};
         const pendiente = s.estado === 'pendiente';
+        const sinLeer = noLeidos[s._id] || 0;
+        const botonChat = `<button type="button" class="btn btn-azul btn-sm" data-chat="${s._id}">Mensajes${sinLeer ? `<span class="insignia">${sinLeer}</span>` : ''}</button>`;
         const botones = admin
             ? (pendiente ? `<button type="button" class="btn btn-ok btn-sm" data-resolver="aprobada" data-id="${s._id}">Aprobar</button>
                             <button type="button" class="btn btn-peligro btn-sm" data-resolver="rechazada" data-id="${s._id}">Rechazar</button>` : '')
@@ -42,7 +45,7 @@
                 <p class="meta">Enviada el ${UI.fecha(s.createdAt)} · Vivienda: ${UI.esc(s.tipoVivienda)} · ${s.tieneOtrasMascotas ? 'Tiene otras mascotas' : 'Sin otras mascotas'}</p>
                 <blockquote>${UI.esc(s.motivo)}</blockquote>
                 ${s.respuestaAdmin ? `<p class="respuesta"><strong>Respuesta del refugio:</strong> ${UI.esc(s.respuestaAdmin)}</p>` : ''}
-                ${botones ? `<div class="acciones">${botones}</div>` : ''}
+                <div class="acciones">${botones}${botonChat}${admin ? UI.contacto(u, m.nombre) : ''}</div>
             </div></article>`;
     }
 
@@ -51,9 +54,13 @@
         const mio = ++turno;
         UI.estado(lista, 'cargando', 'Cargando solicitudes...');
         try {
-            const datos = await api('/api/solicitudes' + consulta({ estado: filtros.elements.estado.value }));
+            const [datos, sinLeer] = await Promise.all([
+                api('/api/solicitudes' + consulta({ estado: filtros.elements.estado.value })),
+                api('/api/mensajes/no-leidos').catch(() => ({ porSolicitud: {} }))   // los contadores son un extra
+            ]);
             if (mio !== turno) return;
             solicitudes = datos;
+            noLeidos = sinLeer.porSolicitud || {};
             if (!solicitudes.length) {
                 return UI.estado(lista, 'vacio', admin ? 'No hay solicitudes con ese estado.' : 'Aún no tienes solicitudes. ¡Visita el catálogo y encuentra a tu compañero!');
             }
@@ -66,6 +73,9 @@
 
     // ---------- Acciones de las tarjetas ----------
     lista.addEventListener('click', async (e) => {
+        const chat = e.target.closest('[data-chat]');
+        if (chat) return abrirChat(solicitudes.find(x => x._id === chat.dataset.chat));
+
         const res = e.target.closest('[data-resolver]');
         if (res) {
             const s = solicitudes.find(x => x._id === res.dataset.id);
@@ -149,6 +159,97 @@
         } finally {
             UI.cargando(boton, false);
         }
+    });
+
+    // ---------- Conversación (mensajes) ----------
+    // No es tiempo real: mientras el modal está abierto se vuelve a consultar cada 10 segundos.
+    const yo = Auth.usuario();
+    const modalChat = document.getElementById('modal-chat');
+    const chatLista = document.getElementById('chat-lista');
+    const formChat = document.getElementById('form-chat');
+    let chatActual = null, chatTimer = null, chatFirma = '';
+    UI.contador(formChat.elements.texto, document.getElementById('chat-contador'), 500);
+
+    function pintarChat(mensajes, bajar) {
+        const firma = mensajes.length + ':' + (mensajes.length ? mensajes[mensajes.length - 1]._id : '');
+        if (firma === chatFirma) return;   // no hay nada nuevo: no se vuelve a pintar
+        chatFirma = firma;
+        const cerca = chatLista.scrollHeight - chatLista.scrollTop - chatLista.clientHeight < 80;
+        chatLista.innerHTML = mensajes.length ? mensajes.map(m => {
+            const mio = m.autor && m.autor._id === yo.id;
+            const quien = mio ? 'Tú' : `${UI.esc(m.autor ? m.autor.nombre : 'Usuario')}${m.autorRol === 'admin' ? ' · Refugio' : ''}`;
+            return `<div class="burbuja ${mio ? 'mia' : 'otra'}"><span class="burbuja-autor">${quien}</span><p>${UI.esc(m.texto)}</p><time>${UI.fechaHora(m.createdAt)}</time></div>`;
+        }).join('') : '<p class="estado">Aún no hay mensajes. Escribe el primero.</p>';
+        if (bajar || cerca) chatLista.scrollTop = chatLista.scrollHeight;
+    }
+
+    function conversacionCerrada(cerrada) {
+        formChat.hidden = cerrada;
+        document.getElementById('chat-cerrado').hidden = !cerrada;
+    }
+
+    async function cargarChat(bajar) {
+        const s = chatActual;
+        if (!s) return;
+        try {
+            const r = await api('/api/mensajes/solicitud/' + s._id);   // al abrirla, el servidor marca como leídos los mensajes de la otra parte
+            if (chatActual !== s) return;
+            pintarChat(r.mensajes, bajar);
+            conversacionCerrada(r.solicitud.estado === 'rechazada');
+            if (noLeidos[s._id]) {
+                delete noLeidos[s._id];
+                const globo = lista.querySelector(`[data-chat="${s._id}"] .insignia`);
+                if (globo) globo.remove();
+            }
+            UI.refrescarInsignia();
+        } catch (error) {
+            if (bajar) { UI.estado(chatLista, 'error', error.message); }
+        }
+    }
+
+    function abrirChat(s) {
+        chatActual = s;
+        chatFirma = '';
+        document.getElementById('titulo-chat').textContent = `Mensajes · ${s.mascota.nombre}`;
+        document.getElementById('subtitulo-chat').textContent = admin ? `Conversación con ${s.usuario.nombre}` : 'Conversación con el refugio';
+        formChat.reset();
+        UI.limpiarErrores(formChat);
+        formChat.elements.texto.dispatchEvent(new Event('input'));
+        conversacionCerrada(s.estado === 'rechazada');
+        UI.estado(chatLista, 'cargando', 'Cargando mensajes...');
+        UI.abrirModal(modalChat);
+        cargarChat(true);
+        clearInterval(chatTimer);
+        chatTimer = setInterval(() => {
+            if (modalChat.hidden) { clearInterval(chatTimer); chatTimer = null; chatActual = null; return; }   // se cerró: deja de consultar
+            if (!document.hidden) cargarChat(false);
+        }, 10000);
+    }
+
+    formChat.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        UI.limpiarErrores(formChat);
+        const texto = formChat.elements.texto.value.trim();
+        if (!texto) { UI.marcarError(formChat.elements.texto, 'Escribe un mensaje'); return; }
+        const boton = formChat.querySelector('button[type=submit]');
+        UI.cargando(boton, true, 'Enviando...');
+        try {
+            await api('/api/mensajes/solicitud/' + chatActual._id, { metodo: 'POST', cuerpo: { texto } });
+            formChat.reset();
+            formChat.elements.texto.dispatchEvent(new Event('input'));
+            await cargarChat(true);
+        } catch (error) {
+            if (error.errores) UI.errorServidor(formChat, error.errores);
+            UI.toast(error.message, 'error');
+            if (error.status === 409) cargar();   // la solicitud cambió de estado mientras escribías
+        } finally {
+            UI.cargando(boton, false);
+            formChat.elements.texto.focus();
+        }
+    });
+    // Ctrl + Enter envía el mensaje
+    formChat.elements.texto.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); formChat.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }
     });
 
     filtros.addEventListener('submit', (e) => e.preventDefault());

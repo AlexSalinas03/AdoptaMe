@@ -47,6 +47,25 @@
         </div>
     </div>
 
+    <!-- Conversación entre el admin y el adoptante -->
+    <div class="modal" id="modal-chat" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-chat">
+        <div class="modal-caja modal-media">
+            <button type="button" class="modal-x" data-cerrar aria-label="Cerrar">×</button>
+            <h2 id="titulo-chat">Mensajes</h2>
+            <p class="suave" id="subtitulo-chat" style="margin-top:-6px"></p>
+            <div class="chat-lista" id="chat-lista" aria-live="polite"></div>
+            <p class="suave" id="chat-cerrado" hidden>Esta solicitud fue rechazada, así que la conversación está cerrada.</p>
+            <form class="chat-form" id="form-chat" novalidate>
+                <div class="campo">
+                    <label for="chat-texto" class="sr-only">Mensaje</label>
+                    <textarea id="chat-texto" name="texto" maxlength="500" rows="2" placeholder="Escribe un mensaje... (Ctrl + Enter para enviar)"></textarea>
+                    <small class="ayuda" id="chat-contador"></small><small class="error-msg"></small>
+                </div>
+                <button type="submit" class="btn btn-primario">Enviar</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Adoptante: editar su solicitud pendiente -->
     <div class="modal" id="modal-editar" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-editar">
         <div class="modal-caja modal-media">
