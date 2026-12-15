@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi perfil · AdoptaMe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header id="nav"></header>
+    <main class="contenedor">
+        <div class="encabezado-pagina">
+            <h1>Mi perfil</h1>
+            <p id="resumen-perfil"></p>
+        </div>
+
+        <div class="perfil-rejilla">
+            <section class="tarjeta-form" aria-labelledby="h-datos">
+                <h2 id="h-datos">Mis datos</h2>
+                <form id="form-datos" novalidate>
+                    <div class="campo">
+                        <label for="p-nombre">Nombre completo</label>
+                        <input id="p-nombre" name="nombre" type="text" maxlength="60" autocomplete="name">
+                        <small class="error-msg"></small>
+                    </div>
+                    <div class="campo">
+                        <label for="p-correo">Correo electrónico</label>
+                        <input id="p-correo" name="correo" type="email" autocomplete="email">
+                        <small class="error-msg"></small>
+                    </div>
+                    <div class="campo">
+                        <label for="p-telefono">Teléfono</label>
+                        <input id="p-telefono" name="telefono" type="tel" inputmode="numeric" maxlength="10" placeholder="10 dígitos" autocomplete="tel">
+                        <small class="ayuda">Con este número el refugio puede contactarte por WhatsApp sobre tu solicitud.</small>
+                        <small class="error-msg"></small>
+                    </div>
+                    <div class="acciones"><button type="submit" class="btn btn-primario">Guardar cambios</button></div>
+                </form>
+            </section>
+
+            <section class="tarjeta-form" aria-labelledby="h-password">
+                <h2 id="h-password">Cambiar contraseña</h2>
+                <form id="form-password" novalidate>
+                    <div class="campo">
+                        <label for="c-actual">Contraseña actual</label>
+                        <input id="c-actual" name="passwordActual" type="password" autocomplete="current-password">
+                        <small class="error-msg"></small>
+                    </div>
+                    <div class="campo">
+                        <label for="c-nueva">Contraseña nueva</label>
+                        <input id="c-nueva" name="passwordNueva" type="password" autocomplete="new-password">
+                        <small class="ayuda">Mínimo 6 caracteres.</small>
+                        <small class="error-msg"></small>
+                    </div>
+                    <div class="campo">
+                        <label for="c-confirmar">Repite la contraseña nueva</label>
+                        <input id="c-confirmar" name="confirmar" type="password" autocomplete="new-password">
+                        <small class="error-msg"></small>
+                    </div>
+                    <div class="acciones"><button type="submit" class="btn btn-azul">Cambiar contraseña</button></div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <footer id="pie"></footer>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/perfil.js"></script>
+</body>
+</html>
