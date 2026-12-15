@@ -21,6 +21,7 @@ const UI = (() => {
     };
     const badge = (estado) => `<span class="badge badge-${esc(estado)}">${esc(ETIQUETAS[estado] || estado)}</span>`;
     const imgTag = (src, alt, clase = '') => `<img class="${clase}" src="${esc(fotoUrl(src))}" alt="${esc(alt)}" loading="lazy" onerror="this.onerror=null;this.src='${FOTO_VACIA}'">`;
+    const fechaHora = (iso) => iso ? new Date(iso).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     const debounce = (fn, ms = 350) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
     // ---------- Avisos ----------
@@ -132,6 +133,22 @@ const UI = (() => {
             <button type="button" class="btn btn-claro btn-sm" data-p="${pagina + 1}" ${pagina >= total ? 'disabled' : ''}>Siguiente →</button>`;
         contenedor.onclick = (e) => { const b = e.target.closest('[data-p]'); if (b && !b.disabled) alCambiar(Number(b.dataset.p)); };
     }
+    // Botones para contactar a una persona: WhatsApp (si tiene un teléfono de 10 dígitos) y correo.
+    // wa.me abre WhatsApp con el mensaje ya escrito; el "52" es el código de México.
+    function contacto(u, mascota) {
+        if (!u) return '';
+        const botones = [];
+        if (u.telefono && /^[0-9]{10}$/.test(u.telefono)) {
+            const texto = encodeURIComponent(`Hola ${u.nombre}, te escribo de AdoptaMe sobre tu solicitud para adoptar a ${mascota}.`);
+            botones.push(`<a class="btn btn-whatsapp btn-sm" href="https://wa.me/52${u.telefono}?text=${texto}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`);
+        }
+        if (u.correo) {
+            const asunto = encodeURIComponent(`Tu solicitud de adopción de ${mascota} · AdoptaMe`);
+            botones.push(`<a class="btn btn-claro btn-sm" href="mailto:${esc(u.correo)}?subject=${asunto}">Correo</a>`);
+        }
+        return botones.join('');
+    }
+
     function cardMascota(m) {
         return `<article class="tarjeta-mascota">
             ${imgTag(m.foto, 'Foto de ' + m.nombre)}
@@ -155,7 +172,7 @@ const UI = (() => {
         if (u && u.rol === 'admin') enlaces.push(['admin-mascotas.html', 'Mascotas'], ['solicitudes.html', 'Solicitudes'], ['adopciones.html', 'Adopciones'], ['usuarios.html', 'Usuarios']);
         const links = enlaces.map(([h, t]) => `<a class="enlace ${h === actual ? 'activo' : ''}" href="${h}">${t}</a>`).join('');
         const sesion = u
-            ? `<span class="usuario-nombre">${esc(u.nombre.split(' ')[0])}${u.rol === 'admin' ? ' (admin)' : ''}</span><button type="button" class="enlace" id="btn-salir">Salir</button>`
+            ? `<a class="enlace ${actual === 'mi-perfil.html' ? 'activo' : ''}" href="mi-perfil.html" title="Mi perfil">👤 ${esc(u.nombre.split(' ')[0])}${u.rol === 'admin' ? ' (admin)' : ''}</a><button type="button" class="enlace" id="btn-salir">Salir</button>`
             : `<a class="btn btn-primario btn-sm" href="login.html">Ingresar</a>`;
         cab.innerHTML = `<div class="contenedor barra">
             <a class="logo" href="index.html"><img src="img/logo.png" alt=""><span>Adopta<b>Me</b></span></a>
@@ -167,6 +184,21 @@ const UI = (() => {
         };
         const salir = document.getElementById('btn-salir');
         if (salir) salir.onclick = () => { Auth.avisar('Sesión cerrada'); Auth.cerrarSesion(); };
+        if (u) refrescarInsignia();
+    }
+
+    // Globito rojo con los mensajes sin leer, junto al enlace de Solicitudes
+    async function refrescarInsignia() {
+        const enlace = document.querySelector('#menu a[href="solicitudes.html"]');
+        if (!enlace || !Auth.estaLogueado()) return;
+        try {
+            const r = await api('/api/mensajes/no-leidos');
+            let b = enlace.querySelector('.insignia');
+            if (!r.total) { if (b) b.remove(); return; }
+            if (!b) { b = document.createElement('span'); b.className = 'insignia'; enlace.appendChild(b); }
+            b.textContent = r.total;
+            b.setAttribute('title', `${r.total} mensaje${r.total === 1 ? '' : 's'} sin leer`);
+        } catch { /* el globito es un extra: si falla, el menú sigue funcionando */ }
     }
     function renderPie() {
         const pie = document.getElementById('pie');
@@ -195,6 +227,6 @@ const UI = (() => {
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 
-    return { esc, capital, recortar, fecha, fotoUrl, edadTexto, badge, imgTag, debounce, toast, abrirModal, cerrarModal, confirmar,
+    return { esc, capital, recortar, fecha, fechaHora, fotoUrl, contacto, renderNav, refrescarInsignia, edadTexto, badge, imgTag, debounce, toast, abrirModal, cerrarModal, confirmar,
         marcarError, limpiarErrores, errorServidor, enfocarPrimerError, cargando, contador, estado, paginacion, cardMascota, ETIQUETAS };
 })();
