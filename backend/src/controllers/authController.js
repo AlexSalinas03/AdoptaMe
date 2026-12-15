@@ -71,4 +71,32 @@ async function perfil(req, res, next) {
     }
 }
 
-module.exports = { registro, login, perfil };
+//cambiar contraseña (PUT /api/auth/password)
+// Pide la contraseña ACTUAL: así, aunque alguien consiga un token, no puede adueñarse de la cuenta.
+// Los fallos responden 400 (no 401) porque el frontend interpreta un 401 como "sesión vencida".
+async function cambiarPassword(req, res, next) {
+    try {
+        const { passwordActual, passwordNueva } = req.body;
+        if (!passwordActual) throw new ErrorHTTP(400, 'Escribe tu contraseña actual', { passwordActual: 'Escribe tu contraseña actual' });
+        if (!passwordNueva || passwordNueva.length < 6) {
+            throw new ErrorHTTP(400, 'La contraseña nueva debe tener al menos 6 caracteres', { passwordNueva: 'Debe tener al menos 6 caracteres' });
+        }
+        if (passwordNueva === passwordActual) {
+            throw new ErrorHTTP(400, 'La contraseña nueva debe ser distinta a la actual', { passwordNueva: 'Debe ser distinta a la actual' });
+        }
+
+        const usuario = await Usuario.findById(req.usuario.id).select('+password');
+        if (!usuario) throw new ErrorHTTP(404, 'Usuario no encontrado');
+
+        const coincide = await bcrypt.compare(passwordActual, usuario.password);
+        if (!coincide) throw new ErrorHTTP(400, 'La contraseña actual es incorrecta', { passwordActual: 'La contraseña actual es incorrecta' });
+
+        usuario.password = await bcrypt.hash(passwordNueva, 10);
+        await usuario.save();
+        res.status(200).json({ mensaje: 'Contraseña actualizada con éxito' });
+    } catch (error) {
+        next(error);
+    }
+}
+
+module.exports = { registro, login, perfil, cambiarPassword };

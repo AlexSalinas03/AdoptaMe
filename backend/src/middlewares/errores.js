@@ -19,6 +19,7 @@ function manejarErrores(error, req, res, next) {
     if (error.esErrorHTTP) {                          // errores lanzados por nosotros
         status = error.status;
         mensaje = error.message;
+        if (error.errores) detalles = error.errores;   // errores por campo (opcionales)
 
     } else if (error.name === 'ValidationError') {    // falló una validación del esquema Mongoose
         status = 400;

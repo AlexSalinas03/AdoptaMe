@@ -8,6 +8,7 @@ const Solicitud = require('../models/Solicitud');
 const Adopcion = require('../models/Adopcion');
 const ErrorHTTP = require('../utils/ErrorHTTP');
 const { recalcularEstadoMascota } = require('../utils/estadoMascota');
+const { borrarMensajesDe } = require('../utils/borrarMensajes');
 
 //consultar todos (GET /api/usuarios?rol=adoptante&q=ana)
 async function listar(req, res, next) {
@@ -55,6 +56,9 @@ async function actualizar(req, res, next) {
         if (correo !== undefined) usuario.correo = correo;
         if (telefono !== undefined) usuario.telefono = telefono;
         if (password !== undefined) {
+            // Un usuario normal debe usar PUT /api/auth/password (que pide su contraseña actual).
+            // Solo el admin puede restablecer la contraseña de una cuenta directamente.
+            if (!esAdmin) throw new ErrorHTTP(400, 'Para cambiar tu contraseña usa la opción "Cambiar contraseña" de tu perfil');
             if (password.length < 6) throw new ErrorHTTP(400, 'La contraseña debe tener al menos 6 caracteres');
             usuario.password = await bcrypt.hash(password, 10);
         }
@@ -90,6 +94,7 @@ async function eliminar(req, res, next) {
 
         // Limpiamos sus solicitudes y liberamos las mascotas que tenía "en proceso"
         const solicitudes = await Solicitud.find({ usuario: usuario._id }).select('mascota');
+        await borrarMensajesDe(solicitudes.map(s => s._id));   // sus conversaciones también se borran
         await Solicitud.deleteMany({ usuario: usuario._id });
         for (const s of solicitudes) await recalcularEstadoMascota(s.mascota);
 
